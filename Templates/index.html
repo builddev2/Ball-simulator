@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ball Throw!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+            background: linear-gradient(135deg, #E1F5FE, #F3E5F5);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #E65100;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #BF360C;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .controls-panel {
+            flex: 0 0 340px;
+        }
+
+        .canvas-panel {
+            flex: 1;
+            min-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h2 {
+            color: #1565C0;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .slider-group {
+            margin-bottom: 18px;
+        }
+
+        .slider-group label {
+            display: block;
+            color: #4A148C;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 1.0em;
+        }
+
+        .slider-group input[type="range"] {
+            width: 100%;
+            height: 12px;
+            border-radius: 6px;
+            background: #BBDEFB;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .slider-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #1565C0;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .slider-value {
+            display: inline-block;
+            background: #1565C0;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .throw-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.4em;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #FF6D00, #FF9100);
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            margin: 15px 0;
+            box-shadow: 0 4px 10px rgba(255,109,0,0.3);
+            transition: transform 0.1s;
+        }
+
+        .throw-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .throw-btn:active {
+            transform: scale(0.95);
+        }
+
+        .results {
+            background: #FFF3E0;
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .results h3 {
+            color: #E65100;
+            margin-bottom: 10px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px dashed #FFE0B2;
+            color: #BF360C;
+            font-size: 0.95em;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-value {
+            font-weight: bold;
+        }
+
+        canvas {
+            border-radius: 15px;
+            border: 3px solid #E0E0E0;
+            background: #E8F5E9;
+        }
+
+        .formula-note {
+            text-align: center;
+            color: #999;
+            font-size: 0.8em;
+            margin-top: 8px;
+        }
+    </style>
+    </style>
+</head>
+<body>
+    <h1>Ball Throw!</h1>
+    <p class="subtitle">How far can you throw? Change the settings and find out!</p>
+
+    <div class="container">
+        <!-- LEFT SIDE: Controls and Results -->
+        <div class="panel controls-panel">
+            <h2>Controls</h2>
+
+            <div class="slider-group">
+                <label>Throwing Angle: <span class="slider-value" id="angle-val">45°</span></label>
+                <input type="range" id="angle" min="1" max="89" step="1" value="45">
+            </div>
+
+            <div class="slider-group">
+                <label>Throw Force: <span class="slider-value" id="force-val">50 N</span></label>
+                <input type="range" id="force" min="1" max="200" step="1" value="50">
+            </div>
+
+            <div class="slider-group">
+                <label>Ball Weight: <span class="slider-value" id="mass-val">0.5 kg</span></label>
+                <input type="range" id="mass" min="0.1" max="10" step="0.1" value="0.5">
+            </div>
+
+            <div class="slider-group">
+                <label>Air Resistance: <span class="slider-value" id="drag-val">0.00</span></label>
+                <input type="range" id="drag" min="0" max="0.5" step="0.01" value="0">
+            </div>
+
+            <div class="slider-group">
+                <label>Gravity: <span class="slider-value" id="gravity-val">9.8 m/s²</span></label>
+                <input type="range" id="gravity" min="0.1" max="30" step="0.1" value="9.8">
+            </div>
+
+            <button class="throw-btn" id="throw-btn">THROW!</button>
+
+            <div class="results">
+                <h3>Results</h3>
+                <div class="result-row">
+                    <span>Distance:</span>
+                    <span class="result-value" id="r-distance">-- m</span>
+                </div>
+                <div class="result-row">
+                    <span>Max Height:</span>
+                    <span class="result-value" id="r-height">-- m</span>
+                </div>
+                <div class="result-row">
+                    <span>Flight Time:</span>
+                    <span class="result-value" id="r-time">-- s</span>
+                </div>
+                <div class="result-row">
+                    <span>Launch Speed:</span>
+                    <span class="result-value" id="r-speed">-- m/s</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDE: Animation Canvas -->
+        <div class="panel canvas-panel">
+            <h2>Watch It Fly!</h2>
+            <canvas id="scene" width="600" height="400"></canvas>
+            <p class="formula-note">Distance depends on angle, force, weight, air resistance, and gravity!</p>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // STEP 10a: Get references to HTML elements
+        // ============================================
+        const angleSlider = document.getElementById("angle");
+        const forceSlider = document.getElementById("force");
+        const massSlider = document.getElementById("mass");
+        const dragSlider = document.getElementById("drag");
+        const gravitySlider = document.getElementById("gravity");
+
+        const angleVal = document.getElementById("angle-val");
+        const forceVal = document.getElementById("force-val");
+        const massVal = document.getElementById("mass-val");
+        const dragVal = document.getElementById("drag-val");
+        const gravityVal = document.getElementById("gravity-val");
+
+        const throwBtn = document.getElementById("throw-btn");
+        const canvas = document.getElementById("scene");
+        const ctx = canvas.getContext("2d");
+
+        // These will hold the simulation results
+        let flightPath = [];
+        let animIndex = 0;
+        let isAnimating = false;
+        let resultData = null;
+
+        // ============================================
+        // STEP 10b: Update slider display values
+        // ============================================
+        function updateLabels() {
+            angleVal.textContent = angleSlider.value + "\u00B0";
+            forceVal.textContent = forceSlider.value + " N";
+            massVal.textContent = parseFloat(massSlider.value).toFixed(1) + " kg";
+            dragVal.textContent = parseFloat(dragSlider.value).toFixed(2);
+            gravityVal.textContent = parseFloat(gravitySlider.value).toFixed(1) + " m/s\u00B2";
+        }
+
+        angleSlider.addEventListener("input", updateLabels);
+        forceSlider.addEventListener("input", updateLabels);
+        massSlider.addEventListener("input", updateLabels);
+        dragSlider.addEventListener("input", updateLabels);
+        gravitySlider.addEventListener("input", updateLabels);
+
+        // ============================================
+        // STEP 10c: Talk to the Python backend
+        // ============================================
+        async function doThrow() {
+            const mass = parseFloat(massSlider.value);
+            const angle = parseFloat(angleSlider.value);
+            const force = parseFloat(forceSlider.value);
+            const drag = parseFloat(dragSlider.value);
+            const gravity = parseFloat(gravitySlider.value);
+
+            let data;
+            try {
+                const response = await fetch("/api/throw", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ mass, angle, force, drag, gravity })
+                });
+                data = await response.json();
+            } catch (e) {
+                // Fallback: compute locally if server is not running
+                const throwTime = 0.2;
+                const speed = (force * throwTime) / mass;
+                const rad = angle * Math.PI / 180;
+                let vx = speed * Math.cos(rad);
+                let vy = speed * Math.sin(rad);
+                let x = 0, y = 0;
+                const dt = 0.01;
+                const path = [{ x: 0, y: 0 }];
+
+                for (let step = 0; step < 50000; step++) {
+                    const totalSpeed = Math.sqrt(vx * vx + vy * vy);
+                    let dax = 0, day = 0;
+                    if (totalSpeed > 0) {
+                        dax = -drag * vx * totalSpeed / mass;
+                        day = -drag * vy * totalSpeed / mass;
+                    }
+                    vx += dax * dt;
+                    vy += (-gravity + day) * dt;
+                    x += vx * dt;
+                    y += vy * dt;
+
+                    if (step % 5 === 0) {
+                        path.push({ x: +x.toFixed(3), y: +y.toFixed(3) });
+                    }
+                    if (y < 0 && step > 5) {
+                        y = 0;
+                        path.push({ x: +x.toFixed(3), y: 0 });
+                        data = {
+                            path: path,
+                            distance: +x.toFixed(2),
+                            max_height: +Math.max(...path.map(p => p.y)).toFixed(2),
+                            flight_time: +(step * dt).toFixed(2),
+                            initial_speed: +speed.toFixed(2)
+                        };
+                        break;
+                    }
+                }
+                if (!data) {
+                    data = { path: path, distance: +x.toFixed(2), max_height: 0, flight_time: 0, initial_speed: +speed.toFixed(2) };
+                }
+            }
+
+            resultData = data;
+            flightPath = data.path;
+            animIndex = 0;
+            isAnimating = true;
+
+            // Update results display
+            document.getElementById("r-distance").textContent = data.distance.toFixed(1) + " m";
+            document.getElementById("r-height").textContent = data.max_height.toFixed(1) + " m";
+            document.getElementById("r-time").textContent = data.flight_time.toFixed(2) + " s";
+            document.getElementById("r-speed").textContent = data.initial_speed.toFixed(1) + " m/s";
+        }
+
+        throwBtn.addEventListener("click", doThrow);
+
+        // ============================================
+        // STEP 10d: Draw the scene on the canvas
+        // ============================================
+        function drawScene() {
+            const W = canvas.width;
+            const H = canvas.height;
+
+            // Clear the canvas
+            ctx.clearRect(0, 0, W, H);
+
+            // Draw sky gradient
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+            skyGrad.addColorStop(0, "#64B5F6");
+            skyGrad.addColorStop(0.7, "#BBDEFB");
+            skyGrad.addColorStop(1, "#E8F5E9");
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // Draw clouds
+            ctx.fillStyle = "rgba(255,255,255,0.8)";
+            drawCloud(100, 50, 40);
+            drawCloud(300, 80, 30);
+            drawCloud(480, 40, 35);
+
+            // Draw sun
+            ctx.fillStyle = "#FFD600";
+            ctx.beginPath();
+            ctx.arc(W - 60, 50, 30, 0, Math.PI * 2);
+            ctx.fill();
+            // Sun rays
+            ctx.strokeStyle = "#FFD600";
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 8; i++) {
+                const a = (i / 8) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.moveTo(W - 60 + Math.cos(a) * 35, 50 + Math.sin(a) * 35);
+                ctx.lineTo(W - 60 + Math.cos(a) * 48, 50 + Math.sin(a) * 48);
+                ctx.stroke();
+            }
+
+            // Ground level
+            const groundY = H - 60;
+
+            // Draw grass
+            ctx.fillStyle = "#4CAF50";
+            ctx.fillRect(0, groundY, W, H - groundY);
+            // Grass blades
+            ctx.strokeStyle = "#388E3C";
+            ctx.lineWidth = 2;
+            for (let x = 0; x < W; x += 10) {
+                ctx.beginPath();
+                ctx.moveTo(x, groundY);
+                ctx.lineTo(x + 3, groundY - 8);
+                ctx.stroke();
+            }
+
+            // Draw a little stick figure thrower
+            const throwerX = 40;
+            const throwerY = groundY;
+            const throwAngle = parseFloat(angleSlider.value);
+            drawThrower(throwerX, throwerY, throwAngle);
+
+            // ============================================
+            // STEP 10e: Draw the ball's flight path
+            // ============================================
+            if (flightPath.length > 1) {
+                // Figure out scale to fit path on canvas
+                const maxX = Math.max(...flightPath.map(p => p.x), 1);
+                const maxY = Math.max(...flightPath.map(p => p.y), 1);
+                const drawAreaW = W - 100;  // leave margins
+                const drawAreaH = groundY - 40;
+                const scaleX = drawAreaW / maxX;
+                const scaleY = drawAreaH / maxY;
+                const scale = Math.min(scaleX, scaleY);
+
+                const offsetX = 60;  // start drawing from here
+                const offsetY = groundY;  // ground is the baseline
+
+                // How many points to draw (for animation)
+                const pointsToDraw = isAnimating ? animIndex : flightPath.length;
+
+                // Draw rainbow trail
+                for (let i = 1; i < pointsToDraw && i < flightPath.length; i++) {
+                    const prev = flightPath[i - 1];
+                    const curr = flightPath[i];
+                    const px = offsetX + prev.x * scale;
+                    const py = offsetY - prev.y * scale;
+                    const cx = offsetX + curr.x * scale;
+                    const cy = offsetY - curr.y * scale;
+
+                    // Rainbow color based on position in path
+                    const hue = (i / flightPath.length) * 300;
+                    ctx.strokeStyle = "hsl(" + hue + ", 80%, 55%)";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(px, py);
+                    ctx.lineTo(cx, cy);
+                    ctx.stroke();
+                }
+
+                // Draw the ball at current position
+                if (pointsToDraw > 0 && pointsToDraw <= flightPath.length) {
+                    const ballIdx = Math.min(pointsToDraw - 1, flightPath.length - 1);
+                    const ball = flightPath[ballIdx];
+                    const bx = offsetX + ball.x * scale;
+                    const by = offsetY - ball.y * scale;
+
+                    // Ball shadow
+                    ctx.fillStyle = "rgba(0,0,0,0.15)";
+                    ctx.beginPath();
+                    ctx.ellipse(bx, groundY + 3, 10, 4, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Ball
+                    const ballGrad = ctx.createRadialGradient(bx - 3, by - 3, 2, bx, by, 12);
+                    ballGrad.addColorStop(0, "#FF5722");
+                    ballGrad.addColorStop(0.7, "#D84315");
+                    ballGrad.addColorStop(1, "#BF360C");
+                    ctx.fillStyle = ballGrad;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 10, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Ball shine
+                    ctx.fillStyle = "rgba(255,255,255,0.4)";
+                    ctx.beginPath();
+                    ctx.arc(bx - 3, by - 3, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Draw landing flag when animation is done
+                if (!isAnimating && flightPath.length > 1 && resultData) {
+                    const lastPt = flightPath[flightPath.length - 1];
+                    const flagX = offsetX + lastPt.x * scale;
+                    const flagY = groundY;
+
+                    // Flag pole
+                    ctx.strokeStyle = "#333";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(flagX, flagY);
+                    ctx.lineTo(flagX, flagY - 40);
+                    ctx.stroke();
+
+                    // Flag
+                    ctx.fillStyle = "#FF6D00";
+                    ctx.beginPath();
+                    ctx.moveTo(flagX, flagY - 40);
+                    ctx.lineTo(flagX + 25, flagY - 33);
+                    ctx.lineTo(flagX, flagY - 26);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Distance label
+                    ctx.fillStyle = "#BF360C";
+                    ctx.font = "bold 16px 'Comic Sans MS', cursive";
+                    ctx.textAlign = "center";
+                    ctx.fillText(resultData.distance.toFixed(1) + " m", flagX, flagY - 45);
+                    ctx.textAlign = "left";
+                }
+            }
+
+            // Draw ground distance markers
+            if (flightPath.length > 1) {
+                const maxX = Math.max(...flightPath.map(p => p.x), 1);
+                const drawAreaW = W - 100;
+                const maxY = Math.max(...flightPath.map(p => p.y), 1);
+                const drawAreaH = groundY - 40;
+                const scaleX = drawAreaW / maxX;
+                const scaleY = drawAreaH / maxY;
+                const scale = Math.min(scaleX, scaleY);
+                const offsetX = 60;
+
+                // Draw distance marks every nice interval
+                const interval = niceInterval(maxX);
+                ctx.fillStyle = "#666";
+                ctx.font = "11px 'Comic Sans MS', cursive";
+                ctx.textAlign = "center";
+                for (let d = 0; d <= maxX; d += interval) {
+                    const mx = offsetX + d * scale;
+                    ctx.fillText(d.toFixed(0) + "m", mx, groundY + 25);
+                    ctx.strokeStyle = "#999";
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(mx, groundY);
+                    ctx.lineTo(mx, groundY + 5);
+                    ctx.stroke();
+                }
+                ctx.textAlign = "left";
+            }
+        }
+
+        // ============================================
+        // STEP 10f: Helper drawing functions
+        // ============================================
+        function drawCloud(x, y, size) {
+            ctx.beginPath();
+            ctx.arc(x, y, size * 0.5, 0, Math.PI * 2);
+            ctx.arc(x + size * 0.4, y - size * 0.2, size * 0.4, 0, Math.PI * 2);
+            ctx.arc(x + size * 0.8, y, size * 0.45, 0, Math.PI * 2);
+            ctx.arc(x + size * 0.4, y + size * 0.15, size * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawThrower(x, y, angleDeg) {
+            const armAngle = -angleDeg * Math.PI / 180;
+
+            // Body
+            ctx.strokeStyle = "#5D4037";
+            ctx.lineWidth = 3;
+
+            // Legs
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x - 8, y - 20);
+            ctx.lineTo(x, y - 40);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + 8, y - 20);
+            ctx.lineTo(x, y - 40);
+            ctx.stroke();
+
+            // Torso
+            ctx.beginPath();
+            ctx.moveTo(x, y - 40);
+            ctx.lineTo(x, y - 65);
+            ctx.stroke();
+
+            // Head
+            ctx.fillStyle = "#FFCC80";
+            ctx.beginPath();
+            ctx.arc(x, y - 75, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#5D4037";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Eyes
+            ctx.fillStyle = "#333";
+            ctx.beginPath();
+            ctx.arc(x + 3, y - 77, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Smile
+            ctx.strokeStyle = "#333";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(x + 2, y - 73, 4, 0, Math.PI * 0.8);
+            ctx.stroke();
+
+            // Throwing arm (points in throw direction)
+            ctx.strokeStyle = "#5D4037";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(x, y - 58);
+            ctx.lineTo(x + Math.cos(armAngle) * 22, y - 58 + Math.sin(armAngle) * 22);
+            ctx.stroke();
+
+            // Other arm
+            ctx.beginPath();
+            ctx.moveTo(x, y - 58);
+            ctx.lineTo(x - 12, y - 48);
+            ctx.stroke();
+        }
+
+        function niceInterval(maxVal) {
+            // Pick a nice round interval for distance markers
+            const rough = maxVal / 5;
+            if (rough <= 1) return 1;
+            if (rough <= 2) return 2;
+            if (rough <= 5) return 5;
+            if (rough <= 10) return 10;
+            if (rough <= 20) return 20;
+            if (rough <= 50) return 50;
+            return 100;
+        }
+
+        // ============================================
+        // STEP 10g: Animation loop
+        // ============================================
+        function animate() {
+            if (isAnimating) {
+                animIndex += 2;  // animate 2 points per frame for speed
+                if (animIndex >= flightPath.length) {
+                    animIndex = flightPath.length;
+                    isAnimating = false;
+                }
+            }
+
+            drawScene();
+            requestAnimationFrame(animate);
+        }
+
+        // ============================================
+        // STEP 10h: Start everything!
+        // ============================================
+        updateLabels();
+        drawScene();
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>
